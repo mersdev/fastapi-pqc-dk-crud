@@ -1,0 +1,194 @@
+version: '3'
+
+vars:
+  DB_NAME: fastapi_pqc_dk
+  DB_USER: postgres
+  DB_PASSWORD: postgres123
+  DB_HOST: localhost
+  DB_PORT: 5455
+  CONTAINER_NAME: fastapi-pqc-postgres
+  BACKEND_PORT: 8000
+  FRONTEND_PORT: 5173
+
+tasks:
+  default:
+    desc: Show available tasks
+    cmds:
+      - task --list
+
+  db:setup:
+    desc: Create and start PostgreSQL container
+    cmds:
+      - echo "Setting up PostgreSQL container..."
+      - podman run -d --name {{.CONTAINER_NAME}} -p {{.DB_PORT}}:5432 -e POSTGRES_DB={{.DB_NAME}} -e POSTGRES_USER={{.DB_USER}} -e POSTGRES_PASSWORD={{.DB_PASSWORD}} postgres:15-alpine
+      - echo "Waiting for PostgreSQL to be ready..."
+      - sleep 10
+      - echo "PostgreSQL container is running on port {{.DB_PORT}}"
+    status:
+      - podman ps | grep {{.CONTAINER_NAME}}
+
+  db:start:
+    desc: Start existing PostgreSQL container
+    cmds:
+      - podman start {{.CONTAINER_NAME}}
+      - echo "PostgreSQL container started"
+    status:
+      - podman ps | grep {{.CONTAINER_NAME}}
+
+  db:stop:
+    desc: Stop PostgreSQL container
+    cmds:
+      - podman stop {{.CONTAINER_NAME}}
+      - echo "PostgreSQL container stopped"
+
+  db:remove:
+    desc: Remove PostgreSQL container (WARNING - This will delete all data)
+    cmds:
+      - podman stop {{.CONTAINER_NAME}} || true
+      - podman rm {{.CONTAINER_NAME}} || true
+      - echo "PostgreSQL container removed"
+
+  db:logs:
+    desc: Show PostgreSQL container logs
+    cmds:
+      - podman logs {{.CONTAINER_NAME}}
+
+  db:shell:
+    desc: Connect to PostgreSQL shell
+    cmds:
+      - podman exec -it {{.CONTAINER_NAME}} psql -U {{.DB_USER}} -d {{.DB_NAME}}
+
+  db:mock-data:
+    desc: Create mock digital keys in the database for testing
+    dir: backend
+    cmds:
+      - echo "Creating mock digital keys..."
+      - ./venv/bin/python create_mock_data.py
+
+  backend:setup:
+    desc: Setup backend dependencies
+    dir: backend
+    cmds:
+      - echo "Setting up Python virtual environment..."
+      - python3.11 -m venv venv
+      - echo "Installing dependencies..."
+      - ./venv/bin/pip install -r requirements.txt
+      - echo "Backend setup complete"
+
+  backend:install:
+    desc: Install backend dependencies (if venv exists)
+    dir: backend
+    cmds:
+      - ./venv/bin/pip install -r requirements.txt
+
+  backend:dev:
+    desc: Start backend development server
+    dir: backend
+    deps: [db:start]
+    cmds:
+      - echo "Starting FastAPI backend on port {{.BACKEND_PORT}}..."
+      - ./venv/bin/uvicorn main:app --reload --host 0.0.0.0 --port {{.BACKEND_PORT}}
+
+  backend:test:
+    desc: Run backend tests
+    dir: backend
+    cmds:
+      - ./venv/bin/python -m pytest test_api.py -v
+
+  frontend:setup:
+    desc: Setup frontend dependencies
+    dir: frontend
+    cmds:
+      - echo "Installing frontend dependencies..."
+      - npm install
+      - echo "Frontend setup complete"
+
+  frontend:dev:
+    desc: Start frontend development server
+    dir: frontend
+    cmds:
+      - echo "Starting React frontend on port {{.FRONTEND_PORT}}..."
+      - npm run dev
+
+  frontend:build:
+    desc: Build frontend for production
+    dir: frontend
+    cmds:
+      - npm run build
+
+  frontend:preview:
+    desc: Preview production build
+    dir: frontend
+    deps: [frontend:build]
+    cmds:
+      - npm run preview
+
+  setup:
+    desc: Setup entire application (database, backend, frontend)
+    cmds:
+      - task db:setup
+      - task backend:setup
+      - task frontend:setup
+      - echo "Application setup complete!"
+      - echo "Run 'task dev' to start the development servers"
+
+  dev:
+    desc: Start all development servers (run in separate terminals)
+    cmds:
+      - echo "Starting all development servers..."
+      - echo "1. Database - task db:start"
+      - echo "2. Backend - task backend:dev"
+      - echo "3. Frontend - task frontend:dev"
+      - echo ""
+      - echo "Run these commands in separate terminal windows"
+      - echo "  Terminal 1 - task db:start"
+      - echo "  Terminal 2 - task backend:dev"
+      - echo "  Terminal 3 - task frontend:dev"
+
+  start:
+    desc: Start database and show instructions for backend/frontend
+    cmds:
+      - task db:start
+      - echo ""
+      - echo "Database started. Now run in separate terminals"
+      - echo "  Backend - task backend:dev"
+      - echo "  Frontend - task frontend:dev"
+
+  stop:
+    desc: Stop all services
+    cmds:
+      - task db:stop
+      - echo "All services stopped"
+
+  clean:
+    desc: Clean up containers and build artifacts
+    cmds:
+      - task db:remove
+      - rm -rf backend/__pycache__ backend/app/__pycache__
+      - rm -rf frontend/dist frontend/node_modules/.cache
+      - echo "Cleanup complete"
+
+  health:
+    desc: Check health of all services
+    cmds:
+      - echo "Checking database connection..."
+      - podman exec {{.CONTAINER_NAME}} pg_isready -U {{.DB_USER}} || echo "Database not ready"
+      - echo "Checking backend..."
+      - curl -s http://localhost:{{.BACKEND_PORT}}/health || echo "Backend not responding"
+      - echo "Checking frontend..."
+      - curl -s http://localhost:{{.FRONTEND_PORT}} || echo "Frontend not responding"
+
+  logs:
+    desc: Show logs from all services
+    cmds:
+      - echo "=== Database Logs ==="
+      - task db:logs
+      - echo ""
+      - echo "For backend and frontend logs, check their respective terminal windows"
+
+  reset:
+    desc: Reset entire application (WARNING - This will delete all data)
+    cmds:
+      - task clean
+      - task setup
+      - echo "Application reset complete"

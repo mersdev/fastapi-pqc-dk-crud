@@ -1,0 +1,73 @@
+Post-quantum cryptography (PQC) is a set of cryptographic algorithms designed to be secure against attacks by quantum computers, which will be far more powerful than classical computers. Current widely used cryptographic methods, like RSA and Elliptic Curve Cryptography (ECC), rely on mathematical problems that quantum computers are expected to solve easily, thus breaking these encryption schemes.
+
+PQC aims to protect sensitive data even when powerful quantum computers arrive. It ensures that encrypted data remains secure by using new algorithms based on mathematical problems believed to be resistant to quantum attacks. Examples include lattice-based cryptography, hash-based cryptography, code-based cryptography, and multivariate polynomial cryptography.
+
+These post-quantum algorithms can be implemented on current computer systems and are critical for securing data transmission, digital signatures, and communications against the future quantum threat. National bodies like the U.S. National Institute of Standards and Technology (NIST) have been working on standardizing PQC algorithms for widespread adoption to prepare for a quantum-safe future.
+
+In summary, PQC is encryption designed to withstand the computational power of quantum computers, ensuring long-term data security even as quantum technology evolves. It addresses the vulnerabilities quantum computers pose to current cryptographic methods and helps prevent unauthorized decryption of sensitive information in a post-quantum world. 
+
+This new branch of cryptography is essential for future-proofing cybersecurity as quantum computing technology matures and becomes accessible to potentially malicious actors.  
+
+If you want, I can also explain the main types of PQC algorithms or discuss how PQC is being standardized and deployed.
+
+[1] https://www.cloudflare.com/learning/ssl/quantum/what-is-post-quantum-cryptography/
+[2] https://en.wikipedia.org/wiki/Post-quantum_cryptography
+[3] https://www.synopsys.com/glossary/what-is-post-quantum-cryptography.html
+[4] https://www.latticesemi.com/what-is-post-quantum-cryptography
+[5] https://www.quantropi.com/differences-between-classical-quantum-post-quantum-cryptography/
+[6] https://eviden.com/solutions/cybersecurity/post-quantum-security-pqc/
+[7] https://www.nist.gov/cybersecurity/what-post-quantum-cryptography
+[8] https://cloud.google.com/security/resources/post-quantum-cryptography
+[9] https://www.paloaltonetworks.com/cyberpedia/what-is-post-quantum-cryptography-pqc
+[10] https://csrc.nist.gov/projects/post-quantum-cryptography
+
+
+Main types of Post-Quantum Cryptography (PQC) algorithms include:
+
+1. Lattice-based Cryptography:  
+- Based on problems like Learning With Errors (LWE) and Shortest Vector Problem, which are believed to be hard for quantum computers.  
+- Examples: NTRU encryption, CRYSTALS-KYBER (key encapsulation), and CRYSTALS-Dilithium (digital signatures).
+
+2. Code-based Cryptography:  
+- Based on error-correcting codes, like the McEliece encryption scheme, offering long-term security.  
+- Known for large key sizes but strong resistance to quantum attacks.
+
+3. Multivariate Cryptography:  
+- Uses systems of multivariate polynomial equations over finite fields for encryption and digital signatures.  
+- Example: Rainbow signature scheme.
+
+4. Hash-based Cryptography:  
+- Uses hash functions to create digital signature schemes like the Merkle signature scheme.  
+- Offers strong security assuming the hash functions are quantum-safe.
+
+5. Isogeny-based Cryptography:  
+- Relies on properties of isogeny graphs of elliptic curves for key exchange and signatures.  
+- Example: CSIDH key exchange.
+
+6. Symmetric-key based adjustments:  
+- Symmetric algorithms with longer key lengths (e.g., doubling key size) to resist Grover's algorithm attacks from quantum computers.
+
+Sample Use Case to Protect Data Using PQC Algorithms:
+
+Imagine a company wants to secure its sensitive communication over the Internet in a future-proof way against quantum computing attacks.
+
+- For Key Exchange: The company uses a lattice-based key encapsulation mechanism like CRYSTALS-KYBER. This allows the company and the communication partner to establish a shared secret securely even if a quantum adversary is eavesdropping.
+
+- For Data Encryption: After establishing the shared key, the company uses traditional symmetric encryption (e.g., AES-256) which is currently considered quantum-resistant if keys are sufficiently long.
+
+- For Digital Signatures: To authenticate messages and verify integrity, the company uses CRYSTALS-Dilithium, a lattice-based digital signature scheme that is quantum-resistant.
+
+- For Long-Term Stored Data: The company signs data or documents with hash-based signature schemes like SPHINCS+ which are very secure and resistant to future quantum attacks.
+
+This combination leverages PQC algorithms for secure key exchange and digital signatures, together with symmetric encryption for efficient data protection, building a quantum-secure communication system that preserves confidentiality, integrity, and authenticity.
+
+If you want, I can provide a more detailed technical workflow or example code for such a system.
+
+[1] https://en.wikipedia.org/wiki/Post-quantum_cryptography
+[2] https://www.fortinet.com/fr/resources/cyberglossary/post-quantum-cryptography
+[3] https://www.cloudflare.com/learning/ssl/quantum/what-is-post-quantum-cryptography/
+[4] https://utimaco.com/news/blog-posts/types-post-quantum-cryptography-public-key-schemes
+[5] https://www.nist.gov/news-events/news/2022/07/nist-announces-first-four-quantum-resistant-cryptographic-algorithms
+[6] https://www.rambus.com/blogs/post-quantum-cryptography-pqc-new-algorithms-for-a-new-era/
+[7] https://csrc.nist.gov/projects/post-quantum-cryptography
+[8] https://www.synopsys.com/blogs/chip-design/post-quantum-cryptography-algorithms-security.html
